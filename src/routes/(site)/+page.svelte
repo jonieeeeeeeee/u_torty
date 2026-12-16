@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { replaceState } from '$app/navigation';
-  import { fade, scale } from 'svelte/transition';
+  import { fade, scale, slide } from 'svelte/transition';
   import CookieBanner from '$lib/CookieBanner.svelte';
   import CakeToggle from '$lib/CakeToggle.svelte';
   import OfferIcon from '$lib/OfferIcon.svelte';
@@ -21,9 +21,12 @@
   let visited = false;
   let form = $state({ type: '', date: '', portions: '', note: '', contact: '' });
   let sent = $state(false);
+  let menuOpen = $state(false);
   const minDate = new Date().toISOString().slice(0, 10);
 
   const t = $derived(data.i18n[lang]);
+  const nav = $derived([['tvorba', t.nav_gallery], ['ponuka', t.nav_offer], ['o-mne', t.nav_about], ['objednavka', t.nav_order]]);
+  const dots = ['bg-berry', 'bg-lemon', 'bg-pistachio', 'bg-berry'];
   const nm = (o: any) => o['name_' + lang] || o.name_sk;
   const usedCats = $derived(data.categories.filter((c: any) => data.gallery.some((g: any) => g.category === c.id)));
   const activeCat = $derived(cat === 'all' || usedCats.some((c: any) => c.id === cat) ? cat : 'all');
@@ -34,6 +37,7 @@
   function openLb(g: any) { const i = lbItems.findIndex((x: any) => x.id === g.id); if (i >= 0) lb = i; }
   function step(d: number) { if (lb !== null && lbItems.length) lb = (lb + d + lbItems.length) % lbItems.length; }
   function onKey(e: KeyboardEvent) {
+    if (e.key === 'Escape' && menuOpen) menuOpen = false;
     if (lb === null) return;
     if (e.key === 'Escape') lb = null;
     else if (e.key === 'ArrowLeft') step(-1);
@@ -157,21 +161,40 @@
 </svelte:head>
 <svelte:window onkeydown={onKey} />
 
-<header class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 pb-1 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 md:py-5">
-  <div class="order-1 min-w-0 font-display text-xl font-black sm:text-2xl">{data.site.name}</div>
-  <div class="order-2 ml-auto flex items-center gap-2 md:order-3 md:ml-0">
+<header class="relative mx-auto flex max-w-6xl items-center gap-x-3 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 md:py-5">
+  <div class="min-w-0 font-display text-xl font-black sm:text-2xl">{data.site.name}</div>
+  <div class="ml-auto flex items-center gap-2 md:order-3 md:ml-0">
     <CakeToggle labelDark={t.theme_to_dark} labelLight={t.theme_to_light} initial={data.theme === 'dark' ? 'dark' : 'light'} />
     <div class="flex rounded-full border-2 border-line p-0.5" role="group" aria-label="Language">
       {#each ['sk', 'ru', 'en'] as l}
         <button class="h-10 min-w-10 rounded-full px-2.5 text-sm font-bold {lang === l ? 'bg-choc text-cream' : ''}" aria-pressed={lang === l} onclick={() => setLang(l)}>{l.toUpperCase()}</button>
       {/each}
     </div>
+    <button type="button" class="burger relative z-40 grid h-11 w-11 place-items-center rounded-full border-2 border-line md:hidden {menuOpen ? 'bg-choc text-cream' : 'bg-card'}" aria-expanded={menuOpen} aria-controls="mobile-menu" aria-label={t.nav_menu} onclick={() => (menuOpen = !menuOpen)}>
+      <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+        <path class="b1" d="M5 7h14" /><path class="b2" d="M5 12h14" /><path class="b3" d="M5 17h14" />
+      </svg>
+    </button>
   </div>
-  <div role="navigation" class="no-scrollbar order-3 -mx-1 flex w-full gap-x-1 overflow-x-auto text-sm font-semibold md:order-2 md:mx-0 md:ml-auto md:w-auto md:gap-x-3">
-    {#each [['tvorba', t.nav_gallery], ['ponuka', t.nav_offer], ['o-mne', t.nav_about], ['objednavka', t.nav_order]] as [id, label]}
+  <nav class="hidden text-sm font-semibold md:order-2 md:ml-auto md:flex md:gap-x-3" aria-label="Menu">
+    {#each nav as [id, label]}
       <a href="#{id}" class="inline-flex min-h-11 shrink-0 items-center px-3 hover:underline">{label}</a>
     {/each}
-  </div>
+  </nav>
+
+  {#if menuOpen}
+    <button type="button" class="fixed inset-0 z-30 cursor-default bg-[#1C130E]/30 backdrop-blur-[2px] md:hidden" aria-label={t.close} tabindex="-1" transition:fade={{ duration: 180 }} onclick={() => (menuOpen = false)}></button>
+    <nav id="mobile-menu" class="absolute inset-x-4 top-full z-40 md:hidden sm:inset-x-5" aria-label="Menu" transition:slide={{ duration: 260 }}>
+      <div class="rounded-3xl border-2 border-line bg-card p-2 shadow-hard-lg">
+        {#each nav as [id, label], i}
+          <a href="#{id}" class="hero-in flex min-h-12 items-center gap-3 rounded-2xl px-4 text-base font-semibold hover:bg-lemon/40 active:bg-lemon/60" style="--d:{i * 60 + 80}ms" onclick={() => (menuOpen = false)}>
+            <span class="h-3 w-3 shrink-0 rounded-full border-2 border-line {dots[i]}" aria-hidden="true"></span>
+            {label}
+          </a>
+        {/each}
+      </div>
+    </nav>
+  {/if}
 </header>
 
 <main>

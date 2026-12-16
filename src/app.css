@@ -84,8 +84,13 @@ html.tx *, html.tx *::before, html.tx *::after {
 .faq details[open] > p { animation: faq-open .35s ease both; }
 .faq summary { transition: background-color .2s; border-radius: 1rem; }
 .faq summary:hover { background: rgb(var(--c-lemon) / .25); }
+.burger path { transform-origin: 12px 12px; transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+.burger[aria-expanded='true'] .b1 { transform: translateY(5px) rotate(45deg); }
+.burger[aria-expanded='true'] .b2 { opacity: 0; transform: scaleX(.2); }
+.burger[aria-expanded='true'] .b3 { transform: translateY(-5px) rotate(-45deg); }
 .sent-check path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: check .5s ease .2s forwards; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
   .rv { opacity: 1; translate: none; transition: none; }
+  .burger path { transition: none; }
   .sent-check path { stroke-dashoffset: 0; } }
