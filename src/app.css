@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Light: vanilka / biela čokoláda */
+:root {
+  --c-cream: 255 253 249;   /* #FFFDF9 */
+  --c-choc: 44 30 22;       /* #2C1E16 */
+  --c-card: 255 255 255;
+  --c-tint: 251 240 200;
+  --c-line: 44 30 22;
+  --c-shadow: 44 30 22;
+  --c-onaccent: 44 30 22;
+  --c-berry: 255 107 139;   /* #FF6B8B */
+  --c-pistachio: 136 176 75;/* #88B04B */
+  --c-lemon: 244 211 94;    /* #F4D35E */
+}
+/* Dark: horká čokoláda / kakao */
+html[data-theme='dark'] {
+  --c-cream: 28 19 14;      /* #1C130E */
+  --c-choc: 251 245 238;    /* #FBF5EE */
+  --c-card: 39 27 20;       /* #271B14 */
+  --c-tint: 50 36 26;
+  --c-line: 128 98 80;
+  --c-shadow: 12 7 4;
+  --c-onaccent: 44 30 22;
+  --c-berry: 255 123 152;   /* #FF7B98 */
+  --c-pistachio: 156 196 94;/* #9CC45E */
+  --c-lemon: 233 196 106;
+}
+
+html { background: rgb(var(--c-cream)); color: rgb(var(--c-choc)); color-scheme: light; scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+html[data-theme='dark'] { color-scheme: dark; }
+body { font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; line-height: 1.6; overflow-x: clip; background: rgb(var(--c-cream)); }
+:focus-visible { outline: 3px solid rgb(var(--c-berry)); outline-offset: 3px; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Plynulý prechod farieb len počas prepnutia (nie pri načítaní stránky) */
+html.tx *, html.tx *::before, html.tx *::after {
+  transition: background-color .45s ease, color .45s ease, border-color .45s ease, fill .45s ease, stroke .45s ease, box-shadow .45s ease !important;
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-full border-2 border-line px-5 py-2.5 font-semibold transition-transform active:translate-y-0.5; }
+  .btn-berry { @apply btn bg-berry text-onaccent shadow-hard hover:-translate-y-0.5; }
+  .btn-plain { @apply btn bg-cream hover:bg-lemon hover:text-onaccent; }
+  .field { @apply w-full rounded-2xl border-2 border-line/50 bg-card px-4 py-2.5 text-base focus:border-choc; }
+  .card { @apply rounded-3xl border-2 border-line bg-card p-5; }
+}
+/* ---------- Animácie ---------- */
+/* odkrytie pri scrolle (individuálne vlastnosti translate/opacity, aby sa nebili s rotáciou kariet) */
+.rv { opacity: 0; translate: 0 28px; transition: opacity .7s ease var(--rv-delay, 0ms), translate .7s cubic-bezier(.2,.8,.2,1) var(--rv-delay, 0ms); }
+.rv.rv-in { opacity: 1; translate: 0 0; }
+
+@keyframes fade-up { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+@keyframes pop-in { 0% { opacity: 0; scale: .6; } 70% { scale: 1.08; } 100% { opacity: 1; scale: 1; } }
+@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes blob { 0%, 100% { border-radius: 42% 58% 55% 45% / 48% 45% 55% 52%; } 33% { border-radius: 55% 45% 40% 60% / 55% 40% 60% 45%; } 66% { border-radius: 48% 52% 60% 40% / 42% 58% 42% 58%; } }
+@keyframes draw { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+@keyframes wiggle { 0%, 100% { rotate: 0deg; } 25% { rotate: -8deg; } 75% { rotate: 8deg; } }
+@keyframes sticker { 0%, 100% { rotate: -12deg; scale: 1; } 50% { rotate: -4deg; scale: 1.06; } }
+@keyframes drift { 0%, 100% { translate: 0 0; } 50% { translate: 6px -14px; } }
+@keyframes ring { 0% { box-shadow: 3px 3px 0 rgb(var(--c-shadow)), 0 0 0 0 rgb(var(--c-berry) / .55); } 100% { box-shadow: 3px 3px 0 rgb(var(--c-shadow)), 0 0 0 16px rgb(var(--c-berry) / 0); } }
+@keyframes faq-open { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
+@keyframes check { to { stroke-dashoffset: 0; } }
+
+.hero-in { animation: fade-up .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0ms); }
+.hero-pop { animation: pop-in .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0ms); }
+.hero-photo { animation: blob 14s ease-in-out infinite, float 6s ease-in-out infinite; }
+.hero-line path { stroke-dasharray: 260; animation: draw 1.2s ease-out .5s both; }
+.sticker { animation: sticker 5s ease-in-out infinite; }
+.sprinkle { animation: drift 7s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+.cta-pulse { animation: ring 2.4s ease-out 1.5s infinite; }
+
+.offer-card { transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s; }
+.offer-card:hover { transform: translateY(-6px); box-shadow: 5px 5px 0 rgb(var(--c-shadow)); }
+.offer-card:hover svg { animation: wiggle .6s ease-in-out; }
+.step-num { animation: pop-in .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0ms); }
+.tilt { transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.tilt:hover { transform: translateY(-4px) rotate(0deg) !important; }
+.zoom img { transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.zoom:hover img { transform: scale(1.06); }
+.faq details[open] > p { animation: faq-open .35s ease both; }
+.faq summary { transition: background-color .2s; border-radius: 1rem; }
+.faq summary:hover { background: rgb(var(--c-lemon) / .25); }
+.sent-check path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: check .5s ease .2s forwards; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
+  .rv { opacity: 1; translate: none; transition: none; }
+  .sent-check path { stroke-dashoffset: 0; } }
