@@ -3,7 +3,12 @@ import { readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 
 const dir = join(process.cwd(), 'src/lib/server/data');
-const read = (f: string) => parse(readFileSync(join(dir, f), 'utf8')) as any;
+// Dáta zabalené do buildu: na Verceli (aj inde) sa použijú, ak sa súbor na disku nedá prečítať.
+const bundled = import.meta.glob('./data/*.toml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const read = (f: string) => {
+  try { return parse(readFileSync(join(dir, f), 'utf8')) as any; }
+  catch { return parse(bundled['./data/' + f] ?? '') as any; }
+};
 const write = (f: string, d: any) => {
   const tmp = join(dir, f + '.tmp');
   writeFileSync(tmp, stringify(d));
