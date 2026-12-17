@@ -45,7 +45,11 @@ html.tx *, html.tx *::before, html.tx *::after {
   .btn { @apply inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-full border-2 border-line px-5 py-2.5 font-semibold transition-transform active:translate-y-0.5; }
   .btn-berry { @apply btn bg-berry text-onaccent shadow-hard hover:-translate-y-0.5; }
   .btn-plain { @apply btn bg-cream hover:bg-lemon hover:text-onaccent; }
-  .field { @apply w-full rounded-2xl border-2 border-line/50 bg-card px-4 py-2.5 text-base focus:border-choc; }
+  .field { @apply block w-full min-w-0 max-w-full appearance-none rounded-2xl border-2 border-line/50 bg-card px-4 py-2.5 text-base focus:border-choc; min-height: 3rem; text-overflow: ellipsis; }
+  /* iOS Safari: dátumové pole má vlastnú šírku a výšku, zjednotíme ho s ostatnými */
+  input[type='date'].field { -webkit-appearance: none; line-height: 1.5; text-align: left; }
+  input[type='date'].field::-webkit-date-and-time-value { text-align: left; min-height: 1.5em; margin: 0; }
+  input[type='date'].field::-webkit-datetime-edit { padding: 0; }
   .card { @apply rounded-3xl border-2 border-line bg-card p-5; }
 }
 /* ---------- Animácie ---------- */
